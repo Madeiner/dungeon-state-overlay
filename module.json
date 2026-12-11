@@ -3,7 +3,7 @@
   "title": "Dungeon State Overlay",
   "description": "A borderless, draggable overlay (image, animated GIF/WebP or video) that shows the alert level of a dungeon. The GM switches between 7 states (SL, 1-5, X) from a compact button strip; a TR (trigger) button builds tension and rolls a d6 to decide whether the alert advances. Optional burst and falling-drops effects.",
   "version": "1.0.0",
-  "license": "LICENSE",
+  "license": "MIT",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
