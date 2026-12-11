@@ -4,7 +4,7 @@ The GM switches between 7 states (`SL`, `1`–`5`, `X`) with small buttons next 
 Press **`TR`** to roll for a rise in alert: the image shakes on every screen, the GM picks the odds (1–6 in 6), a d6 decides if the alert advances.
 Drag the image to move it, mouse wheel to resize. Each client keeps its own position and size.
 
-[Video.webm](https://github.com/user-attachments/assets/2aa7854c-e9ae-4bae-b0b1-78dddf8895d7)
+[Usage.webm](https://github.com/user-attachments/assets/2aa7854c-e9ae-4bae-b0b1-78dddf8895d7)
 
 
 
@@ -17,18 +17,6 @@ A borderless, draggable overlay for [Foundry VTT](https://foundryvtt.com) (v14) 
 | <img src="assets/state-0-sl.png" width="90"> | <img src="assets/state-1.png" width="90"> | <img src="assets/state-2.png" width="90"> | <img src="assets/state-3.png" width="90"> | <img src="assets/state-4.png" width="90"> | <img src="assets/state-5.png" width="90"> | <img src="assets/state-6-x.png" width="90"> |
 
 The GM switches between up to seven states from a tiny button strip, or presses **TR** (*trigger*) to ask "did the players' actions make the dungeon more alert?". The image slowly grows toward the center of every screen and starts to tremble like an egg about to hatch, while the GM picks the odds. Then a d6 decides whether the alert advances to the next image.
-
-## Features
-
-- **Overlay with no frame**: use any image with transparency, an animated GIF/WebP/APNG, or a looping video (WebM/MP4, muted).
-- **Drag and resize on every screen**: click on the image to drag it, use the mouse wheel to resize it. Position and size are saved *per client*, so the GM and each player can have their own. A lock option makes the image click-through.
-- **Seven states**: `SL` (sleep), `1` to `5`, and `X` (death), each with its own image. The GM changes state with numbered buttons attached to the image, on the side of your choice. A quick control shrinks the image to a thumbnail and keeps the buttons visible.
-- **Trigger (`TR`)**: the image grows toward the center and vibrates, more and more as the level rises. The GM chooses the odds from 1 in 6 to 6 in 6, a Foundry d6 is rolled (private to the GM by default, [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) is supported) and, on success, the alert advances to the next image.
-- **Burst effect** when the alert advances: a white flash with particles on the lantern, or a black one when it reaches `X`.
-- **Falling drops** from the face on the higher levels (configurable range and intensity), amplified while the trigger is waiting.
-- **Smooth image changes** with three fade modes, including one that avoids the "flash" of a plain crossfade.
-- **GM tools** to reset every client's position, or the whole configuration, with one click.
-- A small **macro API**.
 
 ## Installation
 
@@ -46,6 +34,21 @@ The GM switches between up to seven states from a tiny button strip, or presses 
 ### Manually
 
 Download `module.zip` from the [latest release](../../releases/latest) and extract it into `Data/modules/dungeon-state-overlay/`, then enable the module in your world.
+
+
+## Features
+
+- **Overlay with no frame**: use any image with transparency, an animated GIF/WebP/APNG, or a looping video (WebM/MP4, muted).
+- **Drag and resize on every screen**: click on the image to drag it, use the mouse wheel to resize it. Position and size are saved *per client*, so the GM and each player can have their own. A lock option makes the image click-through.
+- **Seven states**: `SL` (sleep), `1` to `5`, and `X` (death), each with its own image. The GM changes state with numbered buttons attached to the image, on the side of your choice. A quick control shrinks the image to a thumbnail and keeps the buttons visible.
+- **Trigger (`TR`)**: the image grows toward the center and vibrates, more and more as the level rises. The GM chooses the odds from 1 in 6 to 6 in 6, a Foundry d6 is rolled (private to the GM by default, [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) is supported) and, on success, the alert advances to the next image.
+- **Burst effect** when the alert advances: a white flash with particles on the lantern, or a black one when it reaches `X`.
+- **Falling drops** from the face on the higher levels (configurable range and intensity), amplified while the trigger is waiting.
+- **Smooth image changes** with three fade modes, including one that avoids the "flash" of a plain crossfade.
+- **GM tools** to reset every client's position, or the whole configuration, with one click.
+- A small **macro API**.
+
+
 
 ## Getting started
 
