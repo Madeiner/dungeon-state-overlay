@@ -4,6 +4,10 @@ The GM switches between 7 states (`SL`, `1`–`5`, `X`) with small buttons next 
 Press **`TR`** to roll for a rise in alert: the image shakes on every screen, the GM picks the odds (1–6 in 6), a d6 decides if the alert advances.
 Drag the image to move it, mouse wheel to resize. Each client keeps its own position and size.
 
+[Video.webm](https://github.com/user-attachments/assets/2aa7854c-e9ae-4bae-b0b1-78dddf8895d7)
+
+
+
 # Dungeon State Overlay
 
 A borderless, draggable overlay for [Foundry VTT](https://foundryvtt.com) (v14) that shows the **alert level of a dungeon** to your players. The bundled example is a little mushroom in a lantern that falls asleep, gets curious, panics... and eventually doesn't make it.
