@@ -1,5 +1,11 @@
 # Dungeon State Overlay
 
+> **TL;DR**
+> A borderless image overlay that shows a dungeon's alert level on every player's screen.
+> The GM switches between 7 states (`SL`, `1`–`5`, `X`) with small buttons next to the image.
+> Press **`TR`** to roll for a rise in alert: the image shakes on every screen, the GM picks the odds (1–6 in 6), a d6 decides if the alert advances.
+> Drag the image to move it, mouse wheel to resize. Each client keeps its own position and size.
+
 A borderless, draggable overlay for [Foundry VTT](https://foundryvtt.com) (v14) that shows the **alert level of a dungeon** to your players. The bundled example is a little mushroom in a lantern that falls asleep, gets curious, panics... and eventually doesn't make it.
 
 | SL | 1 | 2 | 3 | 4 | 5 | X |
@@ -28,7 +34,7 @@ The GM switches between up to seven states from a tiny button strip, or presses 
 2. Paste this URL in **Manifest URL** and click **Install**:
 
    ```
-   https://github.com/YOUR-USERNAME/dungeon-state-overlay/releases/latest/download/module.json
+   https://github.com/Madeiner/dungeon-state-overlay/releases/latest/download/module.json
    ```
 
 3. Open your world, go to **Manage Modules** and enable **Dungeon State Overlay**.
