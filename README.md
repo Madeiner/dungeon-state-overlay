@@ -45,7 +45,7 @@ Download `module.zip` from the [latest release](../../releases/latest) and extra
 - **Trigger (`TR`)**: the image grows toward the center and vibrates, more and more as the level rises. The GM chooses the odds from 1 in 6 to 6 in 6, a Foundry d6 is rolled (private to the GM by default, [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) is supported) and, on success, the alert advances to the next image.
 - **Burst effect** when the alert advances: a white flash with particles on the lantern, or a black one when it reaches `X`.
 - **Falling drops** from the face on the higher levels (configurable range and intensity), amplified while the trigger is waiting.
-- **Smooth image changes** with three fade modes, including one that avoids the "flash" of a plain crossfade.
+- **Smooth image changes** with three fade modes.
 - **GM tools** to reset every client's position, or the whole configuration, with one click.
 - A small **macro API**.
 
