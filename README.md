@@ -128,6 +128,7 @@ api.testBurst(false); // preview the burst on your screen (true = black burst)
 - Requires Foundry VTT **v14**.
 - Uses modern CSS (individual `translate`/`scale` properties, `filter`) and the Web Animations API, supported by current Chrome, Edge and Firefox.
 - The animations only use properties browsers can animate cheaply. The burst (a brightness filter plus particles) is the heaviest part and only lasts about a second. If you stream your game, continuous motion on screen uses more bandwidth: **Show special effects** can be switched off per client.
+- The module is made with the help of AI.
 
 ## Contributing
 
