@@ -1,0 +1,418 @@
+/* ---------------------------------------------------------------------- */
+/*  Overlay (no borders, background or shadows)                       */
+/* ---------------------------------------------------------------------- */
+
+#dso-overlay {
+  position: fixed;
+  z-index: var(--dso-z, 10);
+  display: flex;
+  align-items: flex-start;
+  max-width: 100vw;
+  pointer-events: none; /* only the stage and the button bar capture the mouse */
+  touch-action: none;
+}
+
+#dso-overlay[data-side="bottom"] { flex-direction: column; }
+#dso-overlay[data-side="top"]    { flex-direction: column-reverse; }
+#dso-overlay[data-side="right"]  { flex-direction: row; }
+#dso-overlay[data-side="left"]   { flex-direction: row-reverse; }
+
+#dso-overlay .dso-stage {
+  position: relative;
+  flex: none;
+  line-height: 0;
+  border: none;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+}
+
+#dso-overlay.dso-dragging .dso-stage,
+#dso-overlay.dso-dragging .dso-controls {
+  cursor: grabbing;
+}
+
+#dso-overlay.dso-locked .dso-stage {
+  pointer-events: none;
+  cursor: default;
+}
+
+#dso-overlay .dso-layer {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: none;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity var(--dso-fade, 600ms) ease;
+}
+
+#dso-overlay .dso-layer.dso-leaving {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/*  GM buttons                                                        */
+/* ---------------------------------------------------------------------- */
+
+#dso-overlay .dso-controls {
+  flex: none;
+  display: flex;
+  flex-direction: column; /* button row + TR row */
+  align-items: stretch;
+  gap: 2px;
+  padding: 2px;
+  width: max-content;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+#dso-overlay[data-side="left"] .dso-controls,
+#dso-overlay[data-side="right"] .dso-controls {
+  flex-direction: row; /* button column + TR column */
+}
+
+#dso-overlay .dso-main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+#dso-overlay[data-side="left"] .dso-main,
+#dso-overlay[data-side="right"] .dso-main {
+  flex-direction: column;
+}
+
+#dso-overlay .dso-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 22px;
+  font-size: 11px;
+  color: #fff;
+  opacity: 0.7;
+}
+
+#dso-overlay[data-side="left"] .dso-grip,
+#dso-overlay[data-side="right"] .dso-grip {
+  width: 22px;
+  height: 16px;
+}
+
+#dso-overlay .dso-controls button {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#dso-overlay .dso-controls button.active {
+  outline: 2px solid var(--color-warm-2, #ff6400);
+}
+
+#dso-overlay .dso-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Effects: burst on the lantern and drops                           */
+/* ---------------------------------------------------------------------- */
+
+#dso-overlay .dso-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* white glow expanding from the center of the lantern */
+#dso-overlay .dso-burst-glow {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 110%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.55) 30%, rgba(255, 255, 255, 0) 68%);
+  animation: dso-glow 1000ms ease-out forwards;
+}
+
+@keyframes dso-glow {
+  from { scale: 0.15; opacity: 1; }
+  to   { scale: 1.4;  opacity: 0; }
+}
+
+/* dark variant (when the mushroom dies) */
+#dso-overlay .dso-burst.dso-dark .dso-burst-glow {
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0) 68%);
+  animation-duration: 1400ms;
+}
+
+/* particles flying out in every direction */
+#dso-overlay .dso-particle {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: var(--bs, 6px);
+  height: var(--bs, 6px);
+  margin: calc(var(--bs, 6px) / -2) 0 0 calc(var(--bs, 6px) / -2);
+  border-radius: 50%;
+  background: var(--bc, #fff);
+  box-shadow: 0 0 calc(var(--bs, 6px) * 1.5) var(--bc, #fff);
+  opacity: 0;
+  animation: dso-particle var(--bd, 1100ms) cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes dso-particle {
+  0%   { translate: 0 0; scale: 1; opacity: 1; }
+  70%  { opacity: 0.9; }
+  100% { translate: var(--bx, 0px) var(--by, 0px); scale: 0.2; opacity: 0; }
+}
+
+/* drops falling from the face (--dso-u = 1% of the image width) */
+#dso-overlay .dso-drops {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  animation: dso-drops-in 700ms ease-out both;
+}
+
+#dso-overlay .dso-drops[data-instant] {
+  animation: none;
+}
+
+@keyframes dso-drops-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#dso-overlay .dso-drop {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 70%);
+  width: calc(var(--dso-u, 5px) * var(--dso-drop-size, 2.6));
+  height: calc(var(--dso-u, 5px) * var(--dso-drop-size, 2.6));
+  margin: calc(var(--dso-u, 5px) * var(--dso-drop-size, 2.6) * -0.5) 0 0 calc(var(--dso-u, 5px) * var(--dso-drop-size, 2.6) * -0.5);
+  opacity: 0;
+  animation: dso-drop-fall var(--dso-drop-cycle, 2000ms) cubic-bezier(0.5, 0, 0.9, 0.6) var(--delay, 0ms) infinite;
+}
+
+/* drop with the tip at the top: a rotated square with one sharp corner */
+#dso-overlay .dso-drop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(45deg) scale(0.75);
+  background: radial-gradient(circle at 35% 35%, #fff 0, rgba(200, 230, 255, 0.95) 35%, rgba(120, 175, 230, 0.9) 100%);
+  box-shadow:
+    0 0 calc(var(--dso-u, 5px) * var(--dso-drop-glow, 0.5)) rgba(190, 228, 255, 0.95),
+    0 0 0 calc(var(--dso-u, 5px) * 0.12) rgba(255, 255, 255, 0.55);
+}
+
+@keyframes dso-drop-fall {
+  0%   { translate: 0 0; scale: 0.4; opacity: 0; }
+  12%  { translate: 0 0; scale: 1;   opacity: 1; }
+  100% { translate: 0 calc(var(--dso-u, 5px) * 16); scale: 0.9; opacity: 0; }
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Tools and configuration windows                                   */
+/* ---------------------------------------------------------------------- */
+
+.dso-tools .window-content,
+.dso-config .window-content {
+  padding: 8px;
+}
+
+.dso-tools .dso-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dso-config .dso-footer {
+  display: flex;
+  margin-top: 8px;
+}
+
+.dso-config .dso-footer button {
+  flex: 1;
+}
+
+.dso-config .dso-hint {
+  margin: 0 0 8px;
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.8;
+}
+
+.dso-config .dso-row {
+  display: grid;
+  grid-template-columns: 20px 150px 1fr 32px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.dso-config .dso-n {
+  text-align: center;
+  font-weight: bold;
+}
+
+.dso-config .dso-browse {
+  width: 32px;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Trigger: TR button and animation                                  */
+/* ---------------------------------------------------------------------- */
+
+/* the button bar stays above the image even while it shakes */
+#dso-overlay .dso-controls {
+  position: relative;
+  z-index: 2;
+}
+
+/* TR: on its own row (or column), as long as the whole side and slightly bigger */
+#dso-overlay .dso-controls button.dso-tr {
+  align-self: stretch;
+  width: auto;
+  height: 28px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  background: #b45309;
+  color: #fff;
+  font-weight: bold;
+  border: 1px solid #fbbf24;
+}
+
+#dso-overlay[data-side="left"] .dso-controls button.dso-tr,
+#dso-overlay[data-side="right"] .dso-controls button.dso-tr {
+  width: 28px;
+  height: auto;
+}
+
+#dso-overlay .dso-controls button.dso-tr:hover {
+  background: #d97706;
+}
+
+/* Trigger, in two stages:
+   1) the image slowly grows toward the center of the screen (--dso-approach);
+   2) then it keeps vibrating, like an egg about to hatch (a tremor made with `translate`).
+   The amplitude (--dso-shake) and speed (--dso-shake-cycle) depend on the level and are set by the script.
+   Returning to place at the end is handled by the script.
+   The two animations act on different properties (transform and translate), so they add up.
+   --dso-dx/--dso-dy: where it ends up when moving toward the center; --dso-s: final scale. */
+#dso-overlay .dso-stage.dso-pulsing {
+  transform-origin: center center;
+  animation:
+    dso-approach var(--dso-approach, 4500ms) ease-in-out forwards,
+    dso-tremor var(--dso-shake-cycle, 300ms) linear var(--dso-approach, 4500ms) infinite;
+}
+
+@keyframes dso-approach {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(var(--dso-dx, 0px), var(--dso-dy, 0px)) scale(var(--dso-s, 1.4)); }
+}
+
+/* irregular tremor, always on */
+@keyframes dso-tremor {
+  0%   { translate: 0 0; }
+  12%  { translate: calc(var(--dso-shake, 3px) * 0.9)  calc(var(--dso-shake, 3px) * -0.5); }
+  25%  { translate: calc(var(--dso-shake, 3px) * -0.7) calc(var(--dso-shake, 3px) * 0.8); }
+  37%  { translate: calc(var(--dso-shake, 3px) * 0.4)  calc(var(--dso-shake, 3px) * 0.6); }
+  50%  { translate: calc(var(--dso-shake, 3px) * -1)   calc(var(--dso-shake, 3px) * -0.3); }
+  62%  { translate: calc(var(--dso-shake, 3px) * 0.6)  calc(var(--dso-shake, 3px) * -0.8); }
+  75%  { translate: calc(var(--dso-shake, 3px) * -0.4) calc(var(--dso-shake, 3px) * 0.5); }
+  87%  { translate: calc(var(--dso-shake, 3px) * 0.8)  calc(var(--dso-shake, 3px) * 0.2); }
+  100% { translate: 0 0; }
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Advanced settings                                                 */
+/* ---------------------------------------------------------------------- */
+
+.dso-advanced .window-content {
+  padding: 8px;
+}
+
+.dso-advanced .dso-adv-body {
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.dso-advanced .dso-adv-section {
+  margin: 0 0 10px;
+  padding: 6px 10px 8px;
+}
+
+.dso-advanced .dso-adv-section legend {
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+.dso-advanced .dso-field {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2px 10px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.dso-advanced .dso-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dso-advanced .dso-input input[type="range"],
+.dso-advanced .dso-input select {
+  flex: 1;
+}
+
+.dso-advanced .dso-input output {
+  min-width: 3.2em;
+  text-align: right;
+}
+
+.dso-advanced .dso-adv-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.75;
+}
+
+.dso-advanced .dso-footer {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.dso-advanced .dso-footer button {
+  flex: 1;
+}
