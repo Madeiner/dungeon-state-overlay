@@ -15,6 +15,27 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Update module.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          VERSION="${TAG#v}"
+          BASE_URL="https://github.com/$REPO"
+
+          jq \
+            --arg version "$VERSION" \
+            --arg manifest "$BASE_URL/releases/latest/download/module.json" \
+            --arg download "$BASE_URL/releases/download/$TAG/module.zip" \
+            '.version = $version |
+             .manifest = $manifest |
+             .download = $download' \
+            module.json > module.tmp.json
+
+          mv module.tmp.json module.json
 
       - name: Create module ZIP
         run: |
@@ -22,7 +43,11 @@ jobs:
             -x ".git/*" \
             -x ".github/*" \
             -x ".gitignore" \
-            -x "module.zip"
+            -x "module.zip" \
+            -x "README.md" \
+            -x "docs/*" \
+            -x "node_modules/*" \
+            -x ".vscode/*"
 
       - name: Upload release assets
         env:
