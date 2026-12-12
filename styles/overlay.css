@@ -35,7 +35,8 @@
   cursor: grabbing;
 }
 
-#dso-overlay.dso-locked .dso-stage {
+#dso-overlay.dso-locked .dso-stage,
+#dso-overlay.dso-empty .dso-stage {
   pointer-events: none;
   cursor: default;
 }

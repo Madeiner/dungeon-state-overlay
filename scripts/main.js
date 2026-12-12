@@ -332,6 +332,43 @@ function createMedia(src) {
   return el;
 }
 
+/** Aspect ratio (width / height) of a loaded image or video element, or null. */
+function mediaRatio(el) {
+  const r = el instanceof HTMLVideoElement
+    ? el.videoWidth / el.videoHeight
+    : el.naturalWidth / el.naturalHeight;
+  return Number.isFinite(r) && r > 0 ? r : null;
+}
+
+const ratioCache = new Map();
+
+/** Aspect ratio of an image or video file (cached). Resolves to null if it cannot be measured. */
+function getRatio(src) {
+  if (ratioCache.has(src)) return Promise.resolve(ratioCache.get(src));
+  return new Promise((resolve) => {
+    let timer = null;
+    const done = (r) => {
+      clearTimeout(timer);
+      const v = Number.isFinite(r) && r > 0 ? r : null;
+      if (v) ratioCache.set(src, v);
+      resolve(v);
+    };
+    timer = setTimeout(() => done(null), 3000);
+    if (VIDEO_EXT.test(src)) {
+      const v = document.createElement("video");
+      v.preload = "metadata";
+      v.addEventListener("loadedmetadata", () => done(v.videoWidth / v.videoHeight), { once: true });
+      v.addEventListener("error", () => done(null), { once: true });
+      v.src = mediaUrl(src);
+    } else {
+      const img = new Image();
+      img.onload = () => done(img.naturalWidth / img.naturalHeight);
+      img.onerror = () => done(null);
+      img.src = mediaUrl(src);
+    }
+  });
+}
+
 let lockSeq = 0;
 
 /** Resolves when the image is decoded / the video has its metadata (or after 3 s). */
@@ -359,6 +396,7 @@ async function renderOverlay() {
   const key = show ? `${active.id}|${active.src}` : "";
   if (key === currentKey) return;
   currentKey = key;
+  root.classList.toggle("dso-empty", !show);
   const viaTrigger = get("trigger") === "pulse"; // is this change caused by the trigger?
 
   // 1) load and decode the new image while the old one stays in place
@@ -367,6 +405,8 @@ async function renderOverlay() {
     el = createMedia(active.src);
     await mediaReady(el);
     if (currentKey !== key) return; // it changed again in the meantime
+    const ratio = mediaRatio(el);
+    if (ratio) ratioCache.set(active.src, ratio);
   }
 
   // during a trigger the fade can be longer
@@ -379,6 +419,17 @@ async function renderOverlay() {
   const myLock = ++lockSeq;
   stage.style.minHeight = `${stage.offsetHeight}px`;
   setTimeout(() => { if (lockSeq === myLock) stage.style.minHeight = ""; }, fade + 500);
+
+  if (!show) {
+    // Keep the space of the hidden image. Without it the box collapses, the overlay
+    // is re-positioned from its new (smaller) size and the GM buttons jump.
+    const known = (olds[0] && mediaRatio(olds[0])) || (active && ratioCache.get(active.src)) || null;
+    if (known) {
+      stage.style.aspectRatio = String(known);
+    } else if (active) {
+      getRatio(active.src).then((r) => { if (r && currentKey === "") stage.style.aspectRatio = String(r); });
+    }
+  }
 
   for (const old of olds) {
     old.classList.add("dso-leaving");
@@ -410,6 +461,7 @@ async function renderOverlay() {
   }
 
   if (show) {
+    stage.style.aspectRatio = "";
     el.style.transitionDelay = "0ms";
 
     if (mode === "black" && olds.length) {
